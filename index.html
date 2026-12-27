@@ -2,9 +2,20 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>나는 어떤 스머프형?</title>
+<title>나는 어떤 스머프?</title>
 <meta name="claude:search" content="재미로 하는 비공식 한국어 성향 테스트. 일상 질문 열예닐곱 개에 답하고 좋아하는 색을 고르면, 스머프 캐릭터의 캐릭터 예순세 가지 중 나와 가장 가까운 하나와 직접 선택한 MBTI를 반영하며, 모르는 경우에만 답변으로 조심스럽게 추측한다. 스머프 캐릭터 이미지와 성격 유형을 보여 주고 63종 캐릭터 도감도 제공한다. 심리테스트, 성격 유형 테스트, personality quiz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="16~17개 질문에 답하면 63가지 캐릭터 중 나와 닮은 스머프를 찾아 줘요. 재미로 즐기는 비공식 테스트예요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="나는 어떤 스머프?">
+<meta property="og:description" content="16~17개 질문에 답하면 63가지 캐릭터 중 나와 닮은 스머프를 찾아 줘요. 재미로 즐기는 비공식 테스트예요.">
+<meta property="og:url" content="https://ache0228.github.io/bluesmurf/">
+<meta property="og:image" content="https://ache0228.github.io/bluesmurf/og6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#2b1a2e;--paper:#fffaf2;--hot:#e2402f;--soft:#6d5a70;--f:#e2402f;--l:#ffd0c4}
@@ -667,7 +678,7 @@ function home(){
  app.innerHTML=`<section class="home newhome"><div class="homebar"><span class="brand">${CREW_LOGO}스머프 성향 테스트</span><button class="textbutton" id="guide-top">캐릭터 도감</button></div>
  <div class="home-inner"><div class="txt"><div>
  <p class="intro-pill">16~17문항 · 63가지 결과</p>
- <h1 tabindex="-1">나는 어떤<br><span>스머프형?</span></h1>
+ <h1 tabindex="-1">나는 어떤<br><span>스머프?</span></h1>
  <p class="home-desc">나와 닮은 스머프는 누구일까요? 나의 행동과 성향에 맞는 캐릭터를 만나 보세요.</p>
  <div class="home-actions"><button class="go" id="start">테스트 시작하기 <span aria-hidden="true">→</span></button>${guideButton}</div>
  <small>재미로 즐기는 비공식 성향 테스트입니다. 정식 심리 검사나 MBTI 검사가 아닙니다.</small></div></div>
@@ -739,10 +750,12 @@ const loadImage=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i
 const CARD_TONE='glitter';    // 'pearl' 연한 파스텔 펄, 'glitter' 진한 글리터
 const PEARL=['#f5a6cc','#fbc2a2','#f8e79c','#a9e4c3','#a2caf2','#c8abec'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 // 진한 글리터 색감: 장미, 골드, 민트, 하늘이 한 면에서 이어진다
+// 연한 하늘빛 펄: 하늘색을 바탕으로 연보라, 민트, 분홍이 살짝 비친다
+const SKYBLUE=['#c3e0fb','#a9d3f8','#cfd8fb','#bfe9f3','#efe0f7','#b7daf9'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 const GEL=['#e0709a','#eacb58','#6ed2b8','#6cb0e2','#b99ae0'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 // 필터를 쓰지 않아 사파리에서도 같다. 작은 격자에서 색을 계산해 부드럽게 늘리고, 아주 고운 입자를 섞어 색이 계단처럼 끊기지 않게 한다
 function aurora(ctx,W,H,hue,scene=0,tone=CARD_TONE){
- const S=8,gel=tone==='glitter',PAL=gel?GEL:PEARL,N=PAL.length,gw=Math.ceil(W/S)+2,gh=Math.ceil(H/S)+2,g=new Float32Array(gw*gh*3),sin=Math.sin,main=HUE[hue][1];
+ const S=8,gel=tone==='glitter',PAL=gel?GEL:tone==='sky'?SKYBLUE:PEARL,N=PAL.length,gw=Math.ceil(W/S)+2,gh=Math.ceil(H/S)+2,g=new Float32Array(gw*gh*3),sin=Math.sin,main=HUE[hue][1];
  const pick=[1,3,5].map(i=>parseInt(main.slice(i,i+2),16)).map(v=>hue===8?v*.3+165:v*.56+255*.44);
  const [ax,ay]=[[.12,.30],[.14,.70],[.86,.24]][scene];
  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){
@@ -755,7 +768,7 @@ function aurora(ctx,W,H,hue,scene=0,tone=CARD_TONE){
   const p=(way%N+N)%N,k=Math.floor(p),f=p-k,e=f*f*(3-2*f),A=PAL[k%N],B=PAL[(k+1)%N];
   // 펄 광택: 결을 따라 흰빛이 은은하게 떠오른다
   const gloss=v*1.0+u*.42-[.62,.66,.52][scene]*H/W*.8,sheen=gel?.06+.42*Math.exp(-gloss*gloss/.012)+.16*Math.exp(-((gloss-.55)**2)/.02):.24+.30*Math.pow(.5+.5*sin(flow*15+wx*5),2)+.16*Math.pow(.5+.5*sin((wx-wy)*11),4);
-  const near=(hue===8?.6:gel?.7:.82)*Math.exp(-((u-ax)**2+(v-ay*H/W)**2)/.085);
+  const near=(tone==='sky'?.4:hue===8?.6:gel?.7:.82)*Math.exp(-((u-ax)**2+(v-ay*H/W)**2)/.085);
   for(let m=0;m<3;m++){let c=A[m]+(B[m]-A[m])*e;c+=(pick[m]-c)*near;g[o+m]=c+([255,250,254][m]-c)*sheen}}
  const im=ctx.createImageData(W,H),D=im.data;let r=7;
  for(let y=0,o=0;y<H;y++){const a=(y/S|0)*gw*3,b=a+gw*3,fy=y%S/S;for(let x=0;x<W;x++,o+=4){const i=(x/S|0)*3,fx=x%S/S;r=r*16807%2147483647;const z=r/2147483647;
@@ -764,16 +777,18 @@ function aurora(ctx,W,H,hue,scene=0,tone=CARD_TONE){
  // 고운 글리터: 1~3픽셀 입자만 흩뿌려 글자를 방해하지 않는다
  if(gel){const n=W*H/150|0,rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<n;i++){const q=rnd(),z=q>.985?3:q>.8?2:1.2;ctx.fillStyle=rnd()>.3?`rgba(255,255,255,${.3+rnd()*.6})`:`rgba(120,80,130,${.08+rnd()*.14})`;ctx.fillRect(rnd()*W,rnd()*H,z,z)}}
 }
-/* 저장 이미지(4:5). 'poster' 글자 포스터, 'sticker' 양말 스티커, 'stars' 유형별 별자리 카드 */
-const CARD_STYLE='sticker';
+/* 저장 이미지(4:5). 'clean' 테두리 없는 파란 글씨, 'poster' 글자 포스터, 'sticker' 양말 스티커, 'stars' 유형별 별자리 카드 */
+const CARD_STYLE='clean';
+// 'clean'의 큰 글씨 색. 작은 글씨는 읽기 쉽게 조금 더 진한 파랑을 쓴다
+const CARD_BLUE='#1c5fd6',CARD_SMALL='#1a4fae';
 const SOCK='M190.5 341.6Q189.0 342.2 187.5 341.9Q186.0 341.6 185.0 340.6Q184.0 339.6 181.2 332.8Q178.3 326.0 174.8 320.0Q171.3 314.0 168.2 309.6Q165.0 305.3 161.5 301.6Q158.0 297.9 154.5 295.0Q150.9 292.0 144.5 287.8Q138.0 283.6 134.0 281.7Q130.0 279.8 122.0 277.1Q114.0 274.4 112.5 273.4Q111.0 272.3 110.4 271.2Q109.8 270.0 110.2 268.0Q110.6 266.0 111.8 264.1Q113.0 262.2 128.1 244.6Q143.2 227.0 148.2 220.0Q153.2 213.0 156.1 208.0Q159.0 203.0 161.7 197.5Q164.3 192.0 166.8 183.5Q169.3 175.0 170.7 164.0Q172.2 153.0 172.1 147.5Q172.0 142.0 168.7 124.5Q165.3 107.0 159.0 77.5Q152.7 48.0 151.7 41.0Q150.8 34.0 150.8 31.5Q150.8 29.0 151.4 27.5Q152.0 26.0 153.5 24.5Q155.0 22.9 157.5 21.9Q160.0 20.8 162.0 20.3Q164.0 19.9 173.5 18.7Q183.0 17.5 189.5 17.0Q196.0 16.6 219.0 13.7Q242.0 10.9 247.5 10.8Q253.0 10.8 256.0 11.1Q259.0 11.4 260.0 11.8Q261.0 12.2 262.0 13.1Q263.1 14.0 264.3 16.5Q265.5 19.0 265.9 21.5Q266.3 24.0 266.6 32.5Q266.8 41.0 267.6 46.5Q268.4 52.0 268.6 60.5Q268.8 69.0 270.2 79.5Q271.7 90.0 273.1 96.0Q274.6 102.0 278.2 112.0Q281.7 122.0 283.5 126.0Q285.3 130.0 285.7 132.0Q286.1 134.0 285.7 136.0Q285.3 138.0 284.4 139.5Q283.5 141.0 277.4 148.0Q271.3 155.0 267.5 160.5Q263.6 166.0 260.7 172.0Q257.7 178.0 256.2 183.5Q254.7 189.0 254.3 195.5Q253.9 202.0 254.4 207.5Q254.8 213.0 256.8 219.0Q258.7 225.0 263.0 233.5Q267.2 242.0 267.4 244.5Q267.5 247.0 267.0 248.5Q266.4 250.0 264.9 252.0Q263.5 254.0 254.7 262.7Q246.0 271.4 240.5 277.7Q234.9 284.0 227.4 294.0Q219.9 304.0 212.0 315.5Q204.0 327.0 200.1 332.0Q196.1 337.0 194.1 338.9Q192.0 340.9 190.5 341.6ZM255.1 75.5Q256.1 75.0 256.8 74.0Q257.4 73.0 257.7 72.0Q257.9 71.0 258.1 67.5Q258.3 64.0 258.3 60.5Q258.2 57.0 257.3 50.5Q256.4 44.0 256.3 38.5Q256.1 33.0 255.8 31.0Q255.5 29.0 254.8 27.5Q254.2 26.0 253.1 25.0Q252.0 24.0 251.0 23.9Q250.0 23.7 249.0 24.3Q248.0 24.8 247.6 25.4Q247.1 26.0 246.5 28.5Q245.8 31.0 246.6 38.5Q247.4 46.0 247.7 56.0Q247.9 66.0 248.5 68.5Q249.0 70.9 250.0 72.7Q251.0 74.4 252.5 75.2Q254.0 75.9 255.1 75.5ZM235.6 77.3Q236.3 77.0 237.3 75.5Q238.4 74.0 238.6 72.0Q238.9 70.0 236.9 52.0Q235.0 34.0 234.6 32.0Q234.2 30.0 233.7 29.0Q233.2 28.0 232.1 27.0Q231.0 26.1 230.0 25.9Q229.0 25.8 228.0 26.4Q227.0 27.0 226.5 27.7Q226.0 28.4 225.6 30.7Q225.1 33.0 225.7 38.0Q226.4 43.0 226.6 49.0Q226.9 55.0 227.8 62.5Q228.8 70.0 229.3 72.0Q229.7 74.0 230.4 75.1Q231.0 76.1 232.0 76.8Q233.0 77.5 234.0 77.6Q235.0 77.6 235.6 77.3ZM214.3 80.0Q215.0 80.0 216.1 79.0Q217.2 78.0 217.8 75.0Q218.4 72.0 218.3 68.5Q218.3 65.0 217.2 56.0Q216.0 47.0 214.6 39.5Q213.2 32.0 212.1 30.4Q211.0 28.8 209.5 28.4Q208.0 27.9 207.0 28.5Q206.1 29.0 205.4 30.0Q204.7 31.0 204.3 33.0Q203.8 35.0 203.9 37.5Q204.0 40.0 205.4 49.5Q206.7 59.0 208.2 67.0Q209.7 75.0 210.7 77.0Q211.8 79.0 212.7 79.5Q213.5 80.0 214.3 80.0ZM195.1 82.0Q196.3 82.0 197.3 81.0Q198.3 80.0 198.6 77.5Q198.9 75.0 196.1 56.5Q193.3 38.0 192.2 35.0Q191.1 32.0 190.0 31.1Q189.0 30.3 188.0 30.1Q187.0 30.0 185.7 31.0Q184.5 32.0 183.9 34.0Q183.4 36.0 184.6 46.5Q185.8 57.0 187.8 67.0Q189.7 77.0 191.0 79.0Q192.2 81.0 193.1 81.5Q194.0 82.1 195.1 82.0ZM175.2 84.1Q176.4 84.0 177.3 83.0Q178.3 82.0 178.7 79.5Q179.0 77.0 176.2 60.0Q173.4 43.0 172.9 41.0Q172.3 39.0 171.3 37.0Q170.2 35.0 169.1 34.0Q168.0 33.1 167.0 32.9Q166.0 32.6 165.0 33.1Q164.0 33.6 163.6 34.3Q163.1 35.0 162.8 37.0Q162.4 39.0 165.1 54.5Q167.8 70.0 168.7 74.0Q169.7 78.0 170.3 79.5Q170.9 81.0 172.4 82.6Q174.0 84.2 175.2 84.1ZM288.5 235.2Q286.0 236.3 284.0 236.2Q282.0 236.1 280.5 235.2Q279.0 234.3 277.3 232.1Q275.5 230.0 273.5 226.5Q271.4 223.0 270.1 220.0Q268.8 217.0 267.9 213.5Q266.9 210.0 266.4 206.5Q265.8 203.0 265.8 200.5Q265.9 198.0 266.8 193.0Q267.7 188.0 268.7 185.0Q269.7 182.0 272.6 176.5Q275.5 171.0 279.1 166.0Q282.7 161.0 285.8 157.5Q288.9 154.0 291.5 152.3Q294.0 150.5 296.0 150.2Q298.0 149.8 300.5 150.9Q303.0 152.0 305.5 154.5Q308.1 157.0 310.6 160.5Q313.2 164.0 316.3 169.5Q319.3 175.0 319.8 176.5Q320.3 178.0 320.7 181.0Q321.0 184.0 320.8 192.0Q320.6 200.0 320.0 202.0Q319.5 204.0 318.4 206.0Q317.3 208.0 315.2 211.0Q313.2 214.0 310.6 217.0Q308.0 220.0 302.5 225.1Q297.0 230.1 294.0 232.1Q291.0 234.2 288.5 235.2ZM146.5 364.1Q141.0 365.1 138.5 365.1Q136.0 365.1 131.0 364.2Q126.0 363.3 122.5 362.4Q119.0 361.4 115.0 359.9Q111.0 358.3 108.2 356.6Q105.5 355.0 102.4 352.5Q99.3 350.0 97.1 347.5Q94.9 345.0 93.2 342.5Q91.5 340.0 90.1 337.0Q88.6 334.0 87.7 331.0Q86.8 328.0 86.5 324.5Q86.3 321.0 86.4 314.0Q86.5 307.0 87.1 304.5Q87.6 302.0 89.2 298.5Q90.8 295.0 92.4 292.6Q94.0 290.3 95.5 289.0Q97.0 287.8 100.0 287.0Q103.0 286.2 107.5 286.5Q112.0 286.8 117.0 288.3Q122.0 289.9 128.5 292.8Q135.0 295.8 139.0 298.4Q143.0 301.0 146.6 304.0Q150.1 307.0 153.6 310.7Q157.0 314.4 160.6 319.7Q164.2 325.0 166.6 330.0Q169.0 335.0 170.7 340.0Q172.4 345.0 172.5 347.5Q172.7 350.0 171.9 352.0Q171.2 354.0 169.6 355.6Q168.0 357.2 165.0 358.7Q162.0 360.2 157.0 361.6Q152.0 363.1 146.5 364.1Z';
 // 결과 화면 위쪽 배경도 같은 색감으로 그린다
 const auroraUrl=hue=>{const v=document.createElement('canvas');v.width=960;v.height=640;aurora(v.getContext('2d'),960,640,hue,2);return v.toDataURL('image/jpeg',.9)};
 async function resultCard(id,style=CARD_STYLE,tone=CARD_TONE){
  const c=C[id],W=1080,H=1350,M=72,INK='#0d1b3a',BLUE='#1f5cc4';
  const D='"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif',B='"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
- const name=full(id),lead=plain(c.x),big=name.endsWith(' 스머프')?[name.slice(0,-4),'스머프형']:[name+'형'];
- const head='나는 어떤 스머프형?',ask='너는 어떤 스머프형?',call=quizUrl().replace(/^https?:\/\//,'').replace(/\/$/,'')||'너도 테스트해 봐!',foot='재미로 즐기는 비공식 테스트';
+ const name=full(id),lead=plain(c.x),big=name.endsWith(' 스머프')?[name.slice(0,-4),'스머프']:[name];
+ const head='나는 어떤 스머프?',ask='너는 어떤 스머프?',call=quizUrl().replace(/^https?:\/\//,'').replace(/\/$/,'')||'너도 테스트해 봐!',foot='재미로 즐기는 비공식 테스트';
  const all=[...big,c.y,lead,head,ask,call,foot].join('');
  // 글꼴을 못 받아도 4초 뒤에는 기기 글꼴로 그린다
  await Promise.race([Promise.all([document.fonts.load('40px "Jua"',all),document.fonts.load('600 40px "IBM Plex Sans KR"',all)]).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
@@ -804,6 +819,17 @@ async function resultCard(id,style=CARD_STYLE,tone=CARD_TONE){
   big.forEach((t,i)=>{block(t,M,y,W-M*2,h0[i]*s,T);y+=h0[i]*s+gap});
   x.font=`46px ${D}`;let q=1078;for(const l of even(lead,W-M*2)){say(l,M,q,`46px ${D}`,T);q+=60}
   bottom(T);logo(W-M-128,64,310,22);
+ }else if(style==='clean'){
+  // 테두리와 그림자 없이 파란 글씨만 올린다. 진한 배경에 묻히지 않게 글씨 뒤쪽만 넓고 은은하게 밝힌다
+  aurora(x,W,H,hue,2,tone);
+  x.fillStyle='#fff';for(let i=0;i<34;i++){const px=rnd()*W,py=40+rnd()*1030,R=8+rnd()*13;if(py>600&&px>90&&px<W-90)continue;star(px,py,R);x.fill()}
+  for(let i=0;i<8;i++){const e=40+rnd()*185;star(i%2?W-e:e,100+(i>>1)*150+rnd()*90,30+rnd()*30);x.fill()}
+  const light=(cx,cy,rx,ry,a)=>{x.save();x.translate(cx,cy);x.scale(rx,ry);const g=x.createRadialGradient(0,0,0,0,0,1);[[0,1],[.45,.82],[.75,.3],[1,0]].forEach(([p,q])=>g.addColorStop(p,`rgba(255,255,255,${a*q})`));x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()};
+  light(W/2,440,430,330,.3);light(W/2,890,720,380,.52);light(300,1255,560,190,.4);light(W-230,1230,480,170,.4);
+  const two=big.length>1,lh=two?500:560,k=lh/484;x.save();x.translate(W/2-200*k,76);x.scale(k,k);x.fillStyle=BLUE;x.fill(sock,'evenodd');x.fill(letters);x.restore();
+  const w=two?760:850,SP=16,m=big.map(t=>size(t,SP)),h0=m.map(q=>Math.min(w*q.h/q.w,two?134:196)),gap=52,tall=h0.reduce((a,b)=>a+b)+gap*(big.length-1);let v=(two?846:868)-tall/2;
+  big.forEach((t,i)=>{const ww=h0[i]*m[i].w/m[i].h;block(t,W/2-ww/2,v,ww,h0[i],CARD_BLUE,0,SP);v+=h0[i]+gap});
+  say(c.y,W/2,1110,fit(c.y,58,W-M*2,n=>`${n}px ${D}`),CARD_SMALL,'center');bottom(CARD_SMALL);
  }else if(style==='sticker'){
   aurora(x,W,H,hue,2,tone);
   // 스티커 둘레에 반짝이를 뿌린다. 왼쪽과 오른쪽 가장자리에 큰 별을 두고 아래 글자 자리는 비운다
@@ -828,15 +854,16 @@ async function resultCard(id,style=CARD_STYLE,tone=CARD_TONE){
   say(head,M,130,`56px ${D}`,INK);bottom(INK);logo(W-M-120,60,280,20);
  }
  const url=cv.toDataURL('image/png'),bin=atob(url.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
- return{url,file:new File([a],'파란양말단-스머프형-'+name.replace(/\s/g,'')+'.png',{type:'image/png'})};
+ return{url,file:new File([a],'파란양말단-'+name.replace(/\s/g,'')+'.png',{type:'image/png'})};
 }
 /* 카카오톡 공유: 카카오디벨로퍼스 JavaScript 키를 넣고 퀴즈 도메인을 등록하면 켜진다. 키가 없으면 휴대폰 공유 창이나 글 복사로 대신한다 */
 const KAKAO_KEY='';
 const KAKAO_SDK='https://t1.kakaocdn.net/kakao_js_sdk/2.8.4/kakao.min.js';
 // 받은 사람이 시작 화면으로 들어가도록 # 뒤는 뺀다. 파일로 연 경우에는 주소가 없다
 const quizUrl=()=>SHARE_URL||(/^https?:$/.test(location.protocol)?location.href.split('#')[0]:'');
-const typeName=id=>full(id)+'형';
-const inviteText=id=>{const u=quizUrl();return `나는 ${typeName(id)}이래!\n너는 어떤 스머프형이야? `+(u?'여기서 테스트해 봐 → '+u:'너도 테스트해 봐!')};
+// 받침이 있으면 '이래', 없으면 '래'
+const saying=t=>t+((t.charCodeAt(t.length-1)-44032)%28?'이래':'래');
+const inviteText=id=>{const u=quizUrl();return `나는 ${saying(full(id))}!\n너는 어떤 스머프야? `+(u?'여기서 테스트해 봐 → '+u:'너도 테스트해 봐!')};
 let kakaoOn=false;
 if(KAKAO_KEY&&quizUrl()){const k=document.createElement('script');k.src=KAKAO_SDK;k.async=true;k.crossOrigin='anonymous';k.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);kakaoOn=Kakao.isInitialized()}catch{}};document.head.append(k)}
 const canSend=!!navigator.share;

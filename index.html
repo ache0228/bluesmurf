@@ -805,7 +805,9 @@ async function resultCard(id,style=CARD_STYLE,tone=CARD_TONE){
  // 글자 사이(sp)는 한 글자씩 놓아 띄운다. canvas의 letterSpacing은 예전 아이폰에서 안 된다
  const size=(t,sp=0)=>{x.font=`300px ${D}`;x.textAlign='left';const m=x.measureText(t),at=[...t].map((ch,i)=>[ch,x.measureText([...t].slice(0,i).join('')).width+sp*i]);return{at,l:m.actualBoundingBoxLeft,a:m.actualBoundingBoxAscent,w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight+sp*(at.length-1),h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent}};
  const block=(t,l,top,w,h,color,edge=0,sp=0)=>{const m=size(t,sp);x.save();x.translate(l,top);if(edge<0){x.beginPath();x.rect(34,34,w-68,h-60);x.clip()}x.scale(w/m.w,h/m.h);if(edge){x.lineWidth=Math.abs(edge)*m.h/h;x.strokeStyle='#fff';m.at.forEach(([ch,dx])=>x.strokeText(ch,m.l+dx,m.a))}else{x.fillStyle=color;m.at.forEach(([ch,dx])=>x.fillText(ch,m.l+dx,m.a))}x.restore()};
- const bottom=color=>{say(ask,M,1240,`52px ${D}`,color);x.font=`52px ${D}`;const w=x.measureText(ask).width;say(call,W-M,1240,fit(call,46,W-M*2-w-30,n=>`${n}px ${D}`),color,'right');say(foot,M,1290,`32px ${D}`,color)};
+ const bottom=color=>{say(ask,M,1240,`52px ${D}`,color);x.font=`52px ${D}`;const room=W-M*2-x.measureText(ask).width-40;let line=call,font=fit(line,46,room,n=>`${n}px ${D}`);
+  // 주소가 길어 읽기 어렵게 작아지면 주소 대신 초대 문구를 넣어 옆 글자와 겹치지 않게 한다
+  x.font=font;if(parseInt(font)<26||x.measureText(line).width>room){line='너도 테스트해 봐!';font=fit(line,46,room,n=>`${n}px ${D}`)}say(line,W-M,1240,font,color,'right');say(foot,M,1290,`32px ${D}`,color)};
  const hue=st.mine.hue;
  // 유형마다 반짝이 자리가 다르다: 이름으로 만든 씨앗값으로 정한다
  let r=[...id].reduce((a,ch)=>Math.imul(a^ch.charCodeAt(0),16777619)>>>0,2166136261);const rnd=()=>{r=Math.imul(r^r>>>15,2246822519)>>>0;r=(r^r>>>13)>>>0;return r/4294967296};for(let i=0;i<5;i++)rnd();
@@ -860,7 +862,8 @@ async function resultCard(id,style=CARD_STYLE,tone=CARD_TONE){
 const KAKAO_KEY='';
 const KAKAO_SDK='https://t1.kakaocdn.net/kakao_js_sdk/2.8.4/kakao.min.js';
 // 받은 사람이 시작 화면으로 들어가도록 # 뒤는 뺀다. 파일로 연 경우에는 주소가 없다
-const quizUrl=()=>SHARE_URL||(/^https?:$/.test(location.protocol)?location.href.split('#')[0]:'');
+// 페이스북 같은 앱이 주소 뒤에 붙이는 추적 값(?fbclid=…)과 # 뒤는 빼고 테스트 주소만 쓴다
+const quizUrl=()=>SHARE_URL||(/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):'');
 // 받침이 있으면 '이래', 없으면 '래'
 const saying=t=>t+((t.charCodeAt(t.length-1)-44032)%28?'이래':'래');
 const inviteText=id=>{const u=quizUrl();return `나는 ${saying(full(id))}!\n너는 어떤 스머프야? `+(u?'여기서 테스트해 봐 → '+u:'너도 테스트해 봐!')};
